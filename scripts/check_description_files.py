@@ -747,6 +747,7 @@ EXTENSION_NAME_CHECK_EXCEPTIONS = [
     "SlicerAIGT",
     "SlicerANTs",
     "SlicerANTsPy",
+    "SlicerAstro",
     "SlicerAutoscoperM",
     "SlicerBatchAnonymize",
     "SlicerBiomech",
@@ -811,6 +812,7 @@ LICENSE_CHECK_EXCEPTIONS = [
 ACCEPTED_EXTENSION_CATEGORIES = [
     "Active Learning",
     "Analysis",
+    "Astronomy",
     "Auto3dgm",
     "BigImage",
     "Cardiac",
