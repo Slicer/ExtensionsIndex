@@ -6,5 +6,6 @@
   "build_subdirectory": "inner-build",
   "category": "Spectral Imaging",
   "scm_revision": "main",
-  "scm_url": "https://github.com/Punzo/SlicerAstro.git"
+  "scm_url": "https://github.com/Punzo/SlicerAstro.git",
+  "tier": 3
 }
