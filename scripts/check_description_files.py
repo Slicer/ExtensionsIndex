@@ -812,7 +812,6 @@ LICENSE_CHECK_EXCEPTIONS = [
 ACCEPTED_EXTENSION_CATEGORIES = [
     "Active Learning",
     "Analysis",
-    "Astronomy",
     "Auto3dgm",
     "BigImage",
     "Cardiac",
