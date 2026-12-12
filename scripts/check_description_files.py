@@ -747,6 +747,7 @@ EXTENSION_NAME_CHECK_EXCEPTIONS = [
     "SlicerAIGT",
     "SlicerANTs",
     "SlicerANTsPy",
+    "SlicerAstro",
     "SlicerAutoscoperM",
     "SlicerBatchAnonymize",
     "SlicerBiomech",
