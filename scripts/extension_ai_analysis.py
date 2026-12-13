@@ -7,6 +7,7 @@ Python 3.x CLI for AI analysis of Slicer extensions.
 import argparse
 import json
 import os
+import re
 import requests
 import stat
 import tempfile
@@ -92,7 +93,11 @@ def safe_cleanup_directory(directory_path, max_attempts=3):
 
 
 def clone_repository(metadata, cloned_repository_folder):
-    """Clone a git repository to a temporary directory."""
+    """Clone a git repository to a temporary directory.
+
+    The URL and revision come from the pull request, so they are checked before git sees them:
+    only https URLs are cloned and neither value can be read by git as an option.
+    """
     scm_url = metadata.get("scm_url")
     scm_revision = metadata.get("scm_revision")
 
@@ -100,18 +105,27 @@ def clone_repository(metadata, cloned_repository_folder):
     if scm_revision:
         print(f"Repository revision: {scm_revision}")
 
+    if not isinstance(scm_url, str) or not re.fullmatch(r"https://[A-Za-z0-9.-]+/\S+", scm_url):
+        raise ValueError(f"scm_url must be an https URL, got {scm_url!r}")
+    if scm_revision and (not isinstance(scm_revision, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*", scm_revision)):
+        raise ValueError(f"scm_revision must be a branch, tag or commit name, got {scm_revision!r}")
+
+    # git does not need the inference key, so it does not get it; large files stored with Git LFS are not downloaded.
+    git_env = {name: value for name, value in os.environ.items() if not name.startswith("INFERENCE_")}
+    git_env["GIT_LFS_SKIP_SMUDGE"] = "1"
+
     if scm_revision:
         subprocess.run(
-            ['git', 'clone', scm_url, cloned_repository_folder],
-            check=True, capture_output=True, text=True, timeout=300)
+            ['git', 'clone', '--', scm_url, cloned_repository_folder],
+            check=True, capture_output=True, text=True, timeout=300, env=git_env)
         subprocess.run(
             ['git', 'checkout', scm_revision],
             cwd=cloned_repository_folder,
-            check=True, capture_output=True, text=True, timeout=300)
+            check=True, capture_output=True, text=True, timeout=300, env=git_env)
     else:
         subprocess.run(
-            ['git', 'clone', '--depth', '1', scm_url, cloned_repository_folder],
-            check=True, capture_output=True, text=True, timeout=600)
+            ['git', 'clone', '--depth', '1', '--', scm_url, cloned_repository_folder],
+            check=True, capture_output=True, text=True, timeout=600, env=git_env)
 
 
 def collect_analyzed_files(folder):
@@ -130,6 +144,9 @@ def collect_analyzed_files(folder):
             elif relative_path == "CMakeLists.txt":
                 category = "cmake"
             if category is None:
+                continue
+            if os.path.islink(fullpath):
+                # A link could point outside the repository, for example at /proc/self/environ, which holds the inference key
                 continue
             with open(fullpath, "r", encoding="utf-8") as f:
                 # get relative path to folder, in linux-style
@@ -278,6 +295,10 @@ def main():
             # not a file in the extensions descriptions folder, ignore it
             continue
         extension_name = os.path.splitext(os.path.basename(file_path))[0]
+        if os.path.islink(full_path):
+            print(f"Error: {file_path} is a symbolic link, not an extension description file.")
+            success = False
+            continue
 
         print(f"Extension: {extension_name}")
         print("=====================================================")
@@ -288,6 +309,9 @@ def main():
         try:
             try:
                 clone_repository(metadata, cloned_repository_folder)
+            except ValueError as e:
+                success = False
+                print(f"Error: failed to get the source code of {extension_name}: {e}")
             except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
                 # Report the failure and continue with the remaining extensions
                 # instead of aborting the whole analysis.

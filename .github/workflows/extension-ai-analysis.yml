@@ -11,9 +11,16 @@ name: Extension AI Analysis
 #   - The changed *.json extension description files are fetched from the fork's
 #     commit via "git fetch + git checkout <files>" — they are read as data by the
 #     script, not executed.
+#   - The extension repository each description file names is cloned (https only,
+#     without the inference key in git's environment) and its files are read as
+#     text; symbolic links are skipped so nothing outside the clone is read.
 #
 # Do NOT change the checkout step to reference the fork's repository or ref,
 # as that would replace the trusted scripts with untrusted fork code.
+#
+# GitHub blocks pull_request_target in public repositories by default since
+# December 2, 2026. This workflow runs because a repository Actions policy
+# (Settings > Actions > Policies) allows that event for this file only.
 
 on:
   pull_request_target:
@@ -34,6 +41,8 @@ jobs:
       - name: Checkout base repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # No repository/ref override — checks out the BASE repo with trusted scripts.
+        with:
+          persist-credentials: false # later steps fetch only public repositories
 
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -54,11 +63,12 @@ jobs:
       - name: Fetch changed JSON files from PR
         env:
           GH_TOKEN: ${{ github.token }}
+          # Passed as environment variables, not pasted into the script, so their text cannot become shell code
+          FORK_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REPO: ${{ github.repository }}
         run: |
-          FORK_REPO="${{ github.event.pull_request.head.repo.full_name }}"
-          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
-          PR_NUMBER="${{ github.event.pull_request.number }}"
-
           # Fetch only the fork's HEAD commit (not the full fork history)
           git fetch "https://github.com/$FORK_REPO" "$HEAD_SHA" --depth=1
 
@@ -67,7 +77,7 @@ jobs:
           # Diffing the base branch tip against the fork's commit instead would also
           # pick up every file changed on the base branch since the fork branched off,
           # so a stale branch would analyze unrelated (even archived) extensions.
-          gh api --paginate "repos/${{ github.repository }}/pulls/$PR_NUMBER/files" \
+          gh api --paginate "repos/$BASE_REPO/pulls/$PR_NUMBER/files" \
             --jq '.[] | select(.status != "removed") | .filename' \
             | grep -E '^[A-Za-z0-9._-]+\.json$' > /tmp/changed_files.txt || true
 
