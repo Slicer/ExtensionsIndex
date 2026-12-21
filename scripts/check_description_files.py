@@ -701,6 +701,7 @@ REPOSITORY_NAME_CHECK_EXCEPTIONS = [
     "GyroGuide",
     "iGyne",
     "ImageMaker",
+    "imzDesk",
     "IntensitySegmenter",
     "MeshStatisticsExtension",
     "MeshToLabelMap",
