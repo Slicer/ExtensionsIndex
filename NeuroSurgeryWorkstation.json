@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Slicer/Slicer/main/Schemas/slicer-extension-catalog-entry-schema-v1.0.1.json#",
+  "build_dependencies": [
+    "SlicerDMRI",
+    "UKFTractography",
+    "MONAIAuto3DSeg",
+    "HDBrainExtraction",
+    "SegmentEditorExtraEffects",
+    "SurfaceWrapSolidify",
+    "SlicerVMTK",
+    "SlicerIGT",
+    "MarkupsToModel",
+    "ModelToModelDistance",
+    "PyTorch"
+  ],
+  "build_subdirectory": ".",
+  "category": "Neurosurgery",
+  "scm_revision": "main",
+  "scm_url": "https://github.com/BuiKent/SlicerNeuroSurgeryWorkstation.git",
+  "tier": 1
+}
