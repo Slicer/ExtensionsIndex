@@ -3,7 +3,7 @@
   "build_dependencies": [],
   "build_subdirectory": "inner-build",
   "category": "Chest Imaging Platform",
-  "scm_revision": "develop",
+  "scm_revision": "5.12",
   "scm_url": "https://github.com/acil-bwh/SlicerCIP",
   "tier": 3
 }
