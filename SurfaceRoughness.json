@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Slicer/ExtensionsIndex/main/schemas/slicer-extension-schema.json",
+  "name": "SurfaceRoughness",
+  "category": "Quantification",
+  "contributors": "Hafizur Rahman Chowdhury",
+  "description": "Surface roughness Ra and Rq from a segmentation or model mesh, with heatmap and CSV export. Research use only, not for clinical use.",
+  "homepage": "https://github.com/zanydruid6/SlicerSurfaceRoughness",
+  "iconurl": "https://raw.githubusercontent.com/zanydruid6/SlicerSurfaceRoughness/main/SurfaceRoughness/Resources/Icons/SurfaceRoughness.png",
+  "screenshoturls": "https://raw.githubusercontent.com/zanydruid6/SlicerSurfaceRoughness/main/Screenshot.png",
+  "scm": "git",
+  "scmurl": "https://github.com/zanydruid6/SlicerSurfaceRoughness.git",
+  "scmrevision": "main",
+  "depends": []
+}
